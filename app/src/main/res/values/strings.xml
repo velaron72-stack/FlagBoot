@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FlagBoot</string>
+    <string name="shortcut_launch">Launch Roblox</string>
+    <string name="shortcut_launch_long">Launch Roblox with applied flags</string>
+</resources>

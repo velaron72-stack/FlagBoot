@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut"
+        android:shortcutId="launch_roblox"
+        android:shortcutLongLabel="@string/shortcut_launch_long"
+        android:shortcutShortLabel="@string/shortcut_launch">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="dev.flagboot.LaunchActivity"
+            android:targetPackage="dev.flagboot" />
+    </shortcut>
+</shortcuts>
