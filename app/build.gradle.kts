@@ -42,6 +42,9 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
         }
     }
@@ -59,6 +62,7 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+        freeCompilerArgs += listOf("-Xno-param-assertions", "-Xno-call-assertions", "-Xno-receiver-assertions")
     }
 
     packaging {
@@ -67,7 +71,12 @@ android {
                 "/META-INF/{AL2.0,LGPL2.1}",
                 "/META-INF/*.version",
                 "DebugProbesKt.bin",
-                "kotlin-tooling-metadata.json"
+                "kotlin-tooling-metadata.json",
+                "/META-INF/*.kotlin_module",
+                "/META-INF/com/android/build/gradle/app-metadata.properties",
+                "/kotlin/**",
+                "/META-INF/proguard/**",
+                "/META-INF/maven/**"
             )
         }
     }

@@ -140,6 +140,24 @@ class CatalogTest {
     }
 
     @Test
+    fun lagBoostKeepsQualityMenuFree() {
+        val boost = Catalog.tweak("lag_boost")!!
+        assertFalse(boost.flags.containsKey("DFIntDebugFRMQualityLevelOverride"))
+        assertEquals("0", boost.flags["FIntRenderShadowIntensity"])
+        assertEquals("true", boost.flags["FFlagDisablePostFx"])
+    }
+
+    @Test
+    fun potatoTexturesReplaceTextureQuality() {
+        val config = Config().toggled("texture", true).toggled("potato_tex", true)
+        assertTrue("potato_tex" in config.tweaks)
+        assertFalse("texture" in config.tweaks)
+        val resolved = Resolver.resolve(config)
+        assertEquals("0", resolved["DFIntTextureQualityOverride"])
+        assertEquals("3", resolved["DFIntDebugTextureManagerSkipMips"])
+    }
+
+    @Test
     fun everyCategoryHasFlagsAndTweaks() {
         for (category in Category.values()) {
             assertTrue(category.name, Catalog.flags.any { it.category == category } || Catalog.tweaks.any { it.category == category })

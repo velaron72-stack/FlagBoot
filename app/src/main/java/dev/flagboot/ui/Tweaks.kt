@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.flagboot.core.Catalog
 import dev.flagboot.core.Category
 import dev.flagboot.core.Config
+import dev.flagboot.core.Support
 import dev.flagboot.core.Tweak
 
 @Composable
@@ -94,13 +95,19 @@ fun TweaksScreen(vm: AppViewModel, padding: PaddingValues) {
 private fun TweaksTab(vm: AppViewModel, bottom: androidx.compose.ui.unit.Dp) {
     val config by vm.config.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf<String?>(null) }
-    val visible = Catalog.tweaks.filter { filter == null || it.category.name == filter }
+    var reliable by rememberSaveable { mutableStateOf(false) }
+    val visible = Catalog.tweaks.filter {
+        (filter == null || it.category.name == filter) && (!reliable || it.support != Support.Community)
+    }
     LazyColumn(
         contentPadding = PaddingValues(top = 12.dp, bottom = bottom + 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    FilterChip(selected = reliable, onClick = { reliable = !reliable }, label = { Text(tr(S.reliableOnly)) })
+                }
                 item {
                     FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text(tr(S.all)) })
                 }
@@ -117,6 +124,13 @@ private fun TweaksTab(vm: AppViewModel, bottom: androidx.compose.ui.unit.Dp) {
             Text(
                 "${config.tweaks.size} / ${Catalog.tweaks.size} ${tr(S.enabledCount)}",
                 style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        item {
+            Text(
+                tr(S.communityNote),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

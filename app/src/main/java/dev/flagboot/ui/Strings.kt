@@ -80,6 +80,11 @@ object S {
     val segBackups = l("Backups", "Бэкапы")
     val all = l("All", "Все")
     val enabledCount = l("enabled", "включено")
+    val reliableOnly = l("Reliable only", "Только рабочие")
+    val communityNote = l(
+        "Tweaks marked Community may be ignored by the Roblox client. Allowlist and Observed tweaks are the reliable ones.",
+        "Твики с пометкой Community клиент Roblox может игнорировать. Надёжные - Allowlist и Observed."
+    )
     val search = l("Search flags", "Поиск флагов")
     val typeAll = l("Any type", "Любой тип")
     val typeBool = l("Boolean", "Логический")
