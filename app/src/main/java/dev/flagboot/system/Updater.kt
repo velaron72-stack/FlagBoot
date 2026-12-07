@@ -43,6 +43,8 @@ sealed interface InstallResult {
     data class Failed(val detail: String) : InstallResult
 }
 
+class NotFoundException : IOException("No release found. If the repository is private, make it public")
+
 object Updater {
     val interval: Long = TimeUnit.HOURS.toMillis(24)
 
@@ -60,7 +62,7 @@ object Updater {
             connection.setRequestProperty("User-Agent", "FlagBoot/${BuildConfig.VERSION_NAME}")
             when (val code = connection.responseCode) {
                 200 -> ReleaseParser.parse(connection.inputStream.bufferedReader().use { it.readText() })
-                404 -> null
+                404 -> throw NotFoundException()
                 else -> throw IOException("HTTP $code")
             }
         } finally {
@@ -68,7 +70,7 @@ object Updater {
         }
     }
 
-    fun isNewer(release: Release): Boolean = Versions.isNewer(release.tag, BuildConfig.VERSION_NAME)
+    fun isNewer(release: Release): Boolean = Versions.isNewer(release.version, BuildConfig.VERSION_NAME)
 
     suspend fun download(context: Context, asset: ReleaseAsset, onProgress: (Float) -> Unit): File =
         withContext(Dispatchers.IO) {
@@ -184,8 +186,9 @@ object Notifier {
             context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val title = if (lang == "ru") "Доступно обновление ${release.tag}" else "Update ${release.tag} available"
-        val text = "${BuildConfig.VERSION_NAME} → ${release.tag.removePrefix("v")}"
+        val shown = release.version.removePrefix("v")
+        val title = if (lang == "ru") "Доступно обновление $shown" else "Update $shown available"
+        val text = "${BuildConfig.VERSION_NAME} → $shown"
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle(title)
@@ -237,6 +240,8 @@ class UpdateJobService : JobService() {
                 } else {
                     store.pendingTag = ""
                 }
+            } catch (e: NotFoundException) {
+                retry = false
             } catch (e: Exception) {
                 retry = true
             }

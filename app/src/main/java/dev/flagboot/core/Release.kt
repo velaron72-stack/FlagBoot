@@ -10,7 +10,8 @@ data class Release(
     val title: String,
     val body: String,
     val pageUrl: String,
-    val asset: ReleaseAsset?
+    val asset: ReleaseAsset?,
+    val version: String = tag
 )
 
 object Versions {
@@ -35,6 +36,21 @@ object Versions {
 
     fun isNewer(candidate: String, current: String): Boolean =
         parse(candidate).isNotEmpty() && compare(candidate, current) > 0
+
+    private val dotted = Regex("(?<![\\w.])[vV]?(\\d+(?:\\.\\d+){1,3})")
+
+    fun extract(vararg sources: String): String? {
+        for (source in sources) {
+            if (parse(source).isNotEmpty() && source.trim().removePrefix("v").removePrefix("V").firstOrNull()?.isDigit() == true) {
+                return source.trim()
+            }
+        }
+        for (source in sources) {
+            val found = dotted.find(source)?.groupValues?.get(1)
+            if (found != null) return found
+        }
+        return null
+    }
 }
 
 object ReleaseParser {
@@ -56,12 +72,15 @@ object ReleaseParser {
         }
         val apks = assets.filter { it.name.endsWith(".apk", true) }
         val asset = apks.firstOrNull { it.name.contains("release", true) } ?: apks.firstOrNull()
+        val title = (root["name"] as? String)?.takeIf { it.isNotBlank() } ?: tag
+        val body = root["body"] as? String ?: ""
         return Release(
             tag = tag,
-            title = (root["name"] as? String)?.takeIf { it.isNotBlank() } ?: tag,
-            body = root["body"] as? String ?: "",
+            title = title,
+            body = body,
             pageUrl = root["html_url"] as? String ?: "",
-            asset = asset
+            asset = asset,
+            version = Versions.extract(tag, title, asset?.name ?: "") ?: tag
         )
     }
 }

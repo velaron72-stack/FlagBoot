@@ -291,6 +291,17 @@ class ReleaseTest {
     }
 
     @Test
+    fun versionFromTitleWhenTagIsNotVersion() {
+        val json = """{"tag_name":"release","name":"mega-top v1.1.0","assets":[]}"""
+        val release = ReleaseParser.parse(json)
+        assertEquals("1.1.0", release.version)
+        assertTrue(Versions.isNewer(release.version, "1.0.0"))
+        assertFalse(Versions.isNewer(release.version, "1.1.0"))
+        assertEquals("release", ReleaseParser.parse("""{"tag_name":"release","name":"mega-top 2","assets":[]}""").version)
+        assertEquals("v1.3.0", ReleaseParser.parse("""{"tag_name":"v1.3.0","assets":[]}""").version)
+    }
+
+    @Test
     fun parseReleaseWithoutApk() {
         val release = ReleaseParser.parse("{\"tag_name\":\"v2\",\"assets\":[]}")
         assertNull(release.asset)

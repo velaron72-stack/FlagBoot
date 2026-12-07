@@ -60,7 +60,7 @@ fun UpdateDialog(vm: AppViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     VersionPill(tr(S.updateCurrent), BuildConfig.VERSION_NAME, false)
                     Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.rotate(-90f))
-                    VersionPill(tr(S.updateNew), release.tag.removePrefix("v"), true)
+                    VersionPill(tr(S.updateNew), release.version.removePrefix("v"), true)
                 }
                 Text(tr(S.updateNotes), style = MaterialTheme.typography.titleSmall)
                 Column(modifier = Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
