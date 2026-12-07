@@ -28,9 +28,9 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file(keystorePath)
-            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "flagboot"
-            keyAlias = System.getenv("KEY_ALIAS") ?: "flagboot"
-            keyPassword = System.getenv("KEY_PASSWORD") ?: "flagboot"
+            storePassword = System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() } ?: "flagboot"
+            keyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "flagboot"
+            keyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() } ?: "flagboot"
         }
     }
 
