@@ -24,6 +24,8 @@ sealed interface ApplyResult {
 class Roblox(private val context: Context) {
     companion object {
         const val SHARED_PATH = "/data/local/tmp/ClientAppSettings.json"
+        const val FPS_PROP = "debug.graphics.game_default_frame_rate.disabled"
+        const val REFRESH_BACKUP = "/data/local/tmp/flagboot_refresh.bak"
         val PACKAGES = listOf("com.roblox.client", "com.roblox.client.vnggames")
 
         fun appDataPath(pkg: String) = "/data/data/$pkg/files/exe/ClientSettings/ClientAppSettings.json"
@@ -54,7 +56,43 @@ class Roblox(private val context: Context) {
         }
     }
 
-    suspend fun apply(flags: Map<String, String>, restartPkg: String?): ApplyResult = withContext(Dispatchers.IO) {
+    suspend fun applyDisplay(unlockFps: Boolean, refreshRate: Int): ApplyResult = withContext(Dispatchers.IO) {
+        val service = ShizukuBridge.service() ?: return@withContext ApplyResult.NeedShizuku
+        try {
+            display(service, unlockFps, refreshRate)
+            ApplyResult.Ok(false)
+        } catch (e: Exception) {
+            ApplyResult.Failed(e.message ?: e.toString())
+        }
+    }
+
+    private fun display(service: IPrivileged, unlockFps: Boolean, refreshRate: Int) {
+        service.exec("setprop $FPS_PROP ${if (unlockFps) "true" else "false"}")
+        if (refreshRate > 0) {
+            service.exec(
+                "[ -e $REFRESH_BACKUP ] || echo \"\$(settings get system peak_refresh_rate) " +
+                    "\$(settings get system min_refresh_rate)\" > $REFRESH_BACKUP; " +
+                    "settings put system peak_refresh_rate $refreshRate; " +
+                    "settings put system min_refresh_rate $refreshRate"
+            )
+        } else {
+            service.exec(
+                "if [ -e $REFRESH_BACKUP ]; then set -- \$(cat $REFRESH_BACKUP); " +
+                    "if [ \"\$1\" = null ]; then settings delete system peak_refresh_rate; " +
+                    "else settings put system peak_refresh_rate \"\$1\"; fi; " +
+                    "if [ \"\$2\" = null ]; then settings delete system min_refresh_rate; " +
+                    "else settings put system min_refresh_rate \"\$2\"; fi; " +
+                    "rm -f $REFRESH_BACKUP; fi"
+            )
+        }
+    }
+
+    suspend fun apply(
+        flags: Map<String, String>,
+        restartPkg: String?,
+        unlockFps: Boolean = false,
+        refreshRate: Int = 0
+    ): ApplyResult = withContext(Dispatchers.IO) {
         val service = ShizukuBridge.service() ?: return@withContext ApplyResult.NeedShizuku
         try {
             if (flags.isEmpty()) {
@@ -70,6 +108,7 @@ class Roblox(private val context: Context) {
                 }
                 if (service.uid() == 0) mirror(service, json)
             }
+            display(service, unlockFps, refreshRate)
             if (restartPkg != null) restart(service, restartPkg)
             ApplyResult.Ok(restartPkg != null)
         } catch (e: Exception) {

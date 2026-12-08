@@ -87,7 +87,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             busy.value = true
             val flags = Resolver.resolve(config.value)
             val pkg = roblox.resolve(settings.value.target)
-            val result = roblox.apply(flags, if (restart) pkg else null)
+            val result = roblox.apply(
+                flags,
+                if (restart) pkg else null,
+                "fps" in config.value.tweaks,
+                settings.value.refreshRate
+            )
             when (result) {
                 is ApplyResult.Ok -> {
                     val state = AppliedState(flags.hashCode(), flags.size, System.currentTimeMillis())
@@ -107,7 +112,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (busy.value) return
         viewModelScope.launch {
             busy.value = true
-            when (val result = roblox.apply(emptyMap(), null)) {
+            when (val result = roblox.apply(emptyMap(), null, false, 0)) {
                 is ApplyResult.Ok -> {
                     val state = AppliedState(emptyMap<String, String>().hashCode(), 0, System.currentTimeMillis())
                     store.saveApplied(state)
@@ -248,6 +253,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setLang(lang: LangChoice) = updateSettings { it.copy(lang = lang) }
 
     fun setTarget(target: String) = updateSettings { it.copy(target = target) }
+
+    fun setRefreshRate(rate: Int) {
+        updateSettings { it.copy(refreshRate = rate) }
+        viewModelScope.launch {
+            when (val result = roblox.applyDisplay("fps" in config.value.tweaks, rate)) {
+                ApplyResult.NeedShizuku -> say(Msg.NeedShizuku)
+                is ApplyResult.Failed -> say(Msg.ApplyFailed, result.detail)
+                is ApplyResult.Ok -> Unit
+            }
+        }
+    }
 
     fun setAutoUpdate(enabled: Boolean) {
         updateSettings { it.copy(autoUpdate = enabled) }

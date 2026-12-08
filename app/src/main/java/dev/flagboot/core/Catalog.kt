@@ -55,10 +55,18 @@ object Catalog {
     ) = Tweak(id, category, support, L10n(titleEn, titleRu), L10n(descEn, descRu), flags, group, param)
 
     val flags: List<FlagDef> = listOf(
-        flag("DFIntTaskSchedulerTargetFps", "60", Category.Performance, Support.Observed,
-            "Target frame rate of the task scheduler. Reported to work on Android clients that read the external settings file.",
-            "Целевая частота кадров планировщика задач. По отчётам работает на Android-клиентах, читающих внешний файл настроек.",
+        flag("DFIntTaskSchedulerTargetFps", "60", Category.Performance, Support.Community,
+            "Target frame rate of the task scheduler. The mobile client may still cap rendering at 60 FPS.",
+            "Целевая частота кадров планировщика задач. Мобильный клиент может всё равно ограничивать рендер 60 FPS.",
             1, 1000),
+        flag("FFlagEnableAndroidVsync", "true", Category.Performance, Support.Community,
+            "Android vertical sync. Disable to stop the renderer waiting for the display. Community flag.",
+            "Вертикальная синхронизация Android. Отключите, чтобы рендер не ждал экран. Флаг сообщества.",
+            null, null),
+        flag("FFlagTaskSchedulerLimitTargetFpsTo2402", "true", Category.Performance, Support.Community,
+            "Limits the scheduler target frame rate. Disable to lift the limit. Community flag.",
+            "Ограничивает целевую частоту кадров планировщика. Отключите, чтобы снять лимит. Флаг сообщества.",
+            null, null),
         flag("FFlagDebugDisplayFPS", "false", Category.Performance, Support.Observed,
             "Shows the built-in FPS counter overlay.",
             "Показывает встроенный счётчик FPS.",
@@ -208,8 +216,13 @@ object Catalog {
     val tweaks: List<Tweak> = listOf(
         tweak("fps", Category.Performance, Support.Observed,
             "Unlock FPS", "Разблокировка FPS",
-            "Raises the frame rate target of the scheduler.", "Повышает целевую частоту кадров планировщика.",
-            param = TweakParam("DFIntTaskSchedulerTargetFps", 30, 240, 10, 120, unit = "FPS")),
+            "Removes the Android 60 FPS game cap (system property set through Shizuku) and raises the scheduler frame rate target. Pair it with Smooth display in Settings.",
+            "Снимает лимит Android в 60 FPS для игр (системное свойство через Shizuku) и повышает целевую частоту кадров планировщика. Сочетайте с настройкой «Плавный экран».",
+            mapOf(
+                "FFlagTaskSchedulerLimitTargetFpsTo2402" to "false",
+                "FFlagEnableAndroidVsync" to "false"
+            ),
+            param = TweakParam("DFIntTaskSchedulerTargetFps", 60, 240, 1, 120, options = listOf(60, 90, 120, 144, 165, 240), unit = "FPS")),
         tweak("show_fps", Category.Performance, Support.Observed,
             "FPS counter", "Счётчик FPS",
             "Shows the built-in FPS overlay in game.", "Показывает встроенный счётчик FPS в игре.",

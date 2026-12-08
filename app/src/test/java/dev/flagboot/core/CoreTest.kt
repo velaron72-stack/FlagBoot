@@ -187,7 +187,8 @@ class ConfigTest {
         assertEquals("200", flags["DFIntTaskSchedulerTargetFps"])
         assertEquals("true", flags["FFlagDebugDisplayFPS"])
         assertEquals("true", flags["FFlagCustomThing"])
-        assertEquals(3, flags.size)
+        assertEquals(5, flags.size)
+        assertEquals("false", flags["FFlagTaskSchedulerLimitTargetFpsTo2402"])
     }
 
     @Test
@@ -197,7 +198,7 @@ class ConfigTest {
         assertEquals(4L, Config().paramOf(tweak))
         val fps = Catalog.tweak("fps")!!
         assertEquals(240L, Config().withParam("fps", 9999).paramOf(fps))
-        assertEquals(30L, Config().withParam("fps", -5).paramOf(fps))
+        assertEquals(60L, Config().withParam("fps", -5).paramOf(fps))
     }
 
     @Test

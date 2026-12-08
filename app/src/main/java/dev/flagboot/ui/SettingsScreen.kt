@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Button
@@ -177,6 +178,26 @@ fun SettingsScreen(vm: AppViewModel, padding: PaddingValues) {
                         settings.target
                     ) { vm.setTarget(it) }
                 }
+            }
+        }
+
+        item {
+            SettingsCard(Icons.Rounded.Speed, tr(S.smoothTitle)) {
+                ChoiceRow(
+                    tr(S.smoothRate),
+                    listOf(
+                        0 to S.smoothOff,
+                        90 to S.smoothHz90,
+                        120 to S.smoothHz120,
+                        144 to S.smoothHz144
+                    ),
+                    settings.refreshRate
+                ) { vm.setRefreshRate(it) }
+                Text(
+                    tr(S.smoothNote),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

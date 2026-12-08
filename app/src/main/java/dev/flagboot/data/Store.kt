@@ -18,7 +18,8 @@ data class Settings(
     val mode: ModeChoice = ModeChoice.System,
     val lang: LangChoice = LangChoice.System,
     val target: String = "auto",
-    val autoUpdate: Boolean = true
+    val autoUpdate: Boolean = true,
+    val refreshRate: Int = 0
 )
 
 data class AppliedState(val hash: Int = 0, val count: Int = 0, val at: Long = 0L)
@@ -44,7 +45,8 @@ class Store(context: Context) {
         mode = enumOf(prefs.getString("mode", null), ModeChoice.System),
         lang = enumOf(prefs.getString("lang", null), LangChoice.System),
         target = prefs.getString("target", "auto") ?: "auto",
-        autoUpdate = prefs.getBoolean("auto_update", true)
+        autoUpdate = prefs.getBoolean("auto_update", true),
+        refreshRate = prefs.getInt("refresh_rate", 0)
     )
 
     fun saveSettings(settings: Settings) {
@@ -54,6 +56,7 @@ class Store(context: Context) {
             .putString("lang", settings.lang.name)
             .putString("target", settings.target)
             .putBoolean("auto_update", settings.autoUpdate)
+            .putInt("refresh_rate", settings.refreshRate)
             .apply()
     }
 

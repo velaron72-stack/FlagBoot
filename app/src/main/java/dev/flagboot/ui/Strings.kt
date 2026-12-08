@@ -80,6 +80,16 @@ object S {
     val segBackups = l("Backups", "Бэкапы")
     val all = l("All", "Все")
     val enabledCount = l("enabled", "включено")
+    val smoothTitle = l("Smooth display", "Плавный экран")
+    val smoothRate = l("Screen refresh rate", "Частота обновления экрана")
+    val smoothOff = l("System", "Система")
+    val smoothHz90 = l("90 Hz", "90 Гц")
+    val smoothHz120 = l("120 Hz", "120 Гц")
+    val smoothHz144 = l("144 Hz", "144 Гц")
+    val smoothNote = l(
+        "Locks the display to this refresh rate through Shizuku, so scrolling and the interface stay smooth. Needs a screen that supports it. Reset by choosing System.",
+        "Фиксирует частоту экрана через Shizuku, чтобы интерфейс и прокрутка были плавными. Нужен экран с такой частотой. Сброс: выберите «Система»."
+    )
     val reliableOnly = l("Reliable only", "Только рабочие")
     val communityNote = l(
         "Tweaks marked Community may be ignored by the Roblox client. Allowlist and Observed tweaks are the reliable ones.",
