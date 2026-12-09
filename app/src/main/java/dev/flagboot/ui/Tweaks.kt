@@ -35,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -202,7 +201,7 @@ private fun TweakCard(tweak: Tweak, config: Config, onToggle: (Boolean) -> Unit,
                             }
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Slider(
+                                WavySlider(
                                     value = value.toFloat(),
                                     onValueChange = { onParam(it.toLong()) },
                                     valueRange = param.min.toFloat()..param.max.toFloat(),

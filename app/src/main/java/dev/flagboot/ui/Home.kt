@@ -49,7 +49,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -464,10 +463,7 @@ private fun HistorySheet(usageDays: Map<Long, Long>, onDismiss: () -> Unit) {
                                 Text(formatDuration(millis, lang), style = MaterialTheme.typography.labelLarge)
                             }
                             Spacer(Modifier.height(6.dp))
-                            LinearProgressIndicator(
-                                progress = { millis.toFloat() / peak },
-                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
-                            )
+                            WavyProgress(progress = millis.toFloat() / peak)
                         }
                     }
                 }

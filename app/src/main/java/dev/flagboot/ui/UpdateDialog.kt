@@ -19,7 +19,6 @@ import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -73,11 +72,11 @@ fun UpdateDialog(vm: AppViewModel) {
                 when (val s = state) {
                     is UpdateUi.Downloading -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("${tr(S.downloading)} ${(s.progress * 100).toInt()}%", style = MaterialTheme.typography.labelLarge)
-                        LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
+                        WavyProgress(progress = s.progress)
                     }
                     is UpdateUi.Installing -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(tr(S.installing), style = MaterialTheme.typography.labelLarge)
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        WavyProgress(progress = null)
                     }
                     else -> Spacer(Modifier.height(0.dp))
                 }
